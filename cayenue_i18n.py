@@ -129,6 +129,12 @@ def apply(lang, root, dry_run=False, force=False):
                            for c in ("ru", "fr", "de", "lb"))
         if not accepted and not force:
             raise ValueError("Unexpected local changes: " + str(dest) + ". Nothing changed. Use --force with care.")
+    # Optional GUI integration is retained across CLI language changes.
+    if (state / "gui-enabled").is_file():
+        rel = "panels/settings/settingspanel.py"
+        data, count = output[rel]
+        from gui_integration import inject
+        output[rel] = (inject(data), count)
     nlabels = sum(count for _, count in output.values())
     nfiles = sum(data != originals[rel] for rel, (data, _) in output.items())
     print("{}: {} translated labels in {} files".format(lang, nlabels, nfiles))
